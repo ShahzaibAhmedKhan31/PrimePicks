@@ -17,7 +17,7 @@ PrimePick Goods is a local-first desktop application for turning an AliExpress p
 ## End-user workflow
 
 1. Install and open **PrimePick Goods Listing Generator**.
-2. Open **Settings**, paste an OpenAI API key, and save it. The app does not include or supply an API key.
+2. Open **Settings**, paste an OpenAI API key, and save it (or put it in a `.env` file, see below). Choose the model: **GPT-6 Luna** (default) or **GPT-4o mini**. The app does not include or supply an API key.
 3. Paste one public AliExpress product URL and select **Open product**.
 4. The page opens in the app's browser panel. If AliExpress shows a robot check, complete it yourself in the panel, then select **Extract this product**. If the product page cannot be read, the app will explain that and will not silently create a listing.
 5. Review the extracted facts and choose the images to use.
@@ -81,7 +81,16 @@ npx electron .
 
 Electron starts its own backend on a free port using `python` on Windows or `python3` elsewhere (set `PYTHON_EXECUTABLE` to choose an interpreter, e.g. your venv's Python) and uses the built-in product panel. If VS Code's terminal sets `ELECTRON_RUN_AS_NODE`, unset it first.
 
-Optional developer defaults are documented in `.env.example` (`OPENAI_MODEL`, `PRIMEPICK_DATA_DIR`). The OpenAI key should be entered through the app's Settings page, not committed to a file or source control.
+### OpenAI key and model
+
+The key can come from either of two places:
+
+1. **`.env` file (takes priority):** copy `.env.example` to `.env` at the repository root and set `OPENAI_API_KEY=sk-...`. An `OPENAI_API_KEY` environment variable works too. While it is set, Settings shows that the `.env` key is in use. `.env` is ignored by Git, so never commit a key. The `.env` file is read when running from the project folder (`start.cmd`, `start.sh` or developer mode), not by the installed app.
+2. **Settings page:** otherwise, the key saved in Settings is used. It is stored in the OS credential vault, or encrypted locally as a fallback.
+
+The model is chosen in Settings: **GPT-6 Luna** (`gpt-6-luna`, the default) or **GPT-4o mini** (`gpt-4o-mini`). `OPENAI_MODEL` in `.env` changes the default for users who haven't chosen a model yet. The list lives in `AVAILABLE_MODELS` in `backend/app/config.py`, and estimated prices in `backend/app/ai_pricing.py`. `PRIMEPICK_DATA_DIR` can point the app at a separate data folder for testing.
+
+The generation system prompt is `SYSTEM_PROMPT` in `backend/app/ai.py`. It asks for an SEO-friendly, buyer-friendly listing that follows a fixed structure (title, introduction and uses, key features and benefits, specifications and variations, package contents, important notes). It forbids invented details: anything missing or contradictory becomes a private review note for the seller instead.
 
 ## Windows installer build
 

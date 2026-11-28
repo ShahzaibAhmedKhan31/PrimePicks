@@ -5,6 +5,7 @@ import re
 # Standard text-token prices in USD per million tokens. These are estimates;
 # OpenAI pricing can change and may include cache or account-specific discounts.
 MODEL_RATES_USD_PER_MILLION: dict[str, tuple[float, float]] = {
+    "gpt-6-luna": (0.10, 0.50),
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
     "gpt-4.1-nano": (0.10, 0.40),

@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app import database
 from app.ai import TokenUsage, generate_listing
 from app.ai_pricing import get_model_rates
-from app.config import DEFAULT_MODEL, get_frontend_dir
+from app.config import AVAILABLE_MODELS, DEFAULT_MODEL, get_env_api_key, get_frontend_dir
 from app.extractor import ExtractionError, extract_product, extract_product_from_html, validate_aliexpress_url
 from app.models import (
     ExtractionStartRequest,
@@ -191,7 +191,7 @@ async def cancel_extraction(job_id: str) -> dict[str, str]:
 
 @app.post("/api/generate")
 async def generate(request: GenerateRequest) -> dict[str, Any]:
-    api_key = secrets.get()
+    api_key = get_env_api_key() or secrets.get()
     if not api_key:
         raise HTTPException(status_code=400, detail="Add your OpenAI API key in Settings before generating listing copy.")
     model = database.get_preference("openai_model", DEFAULT_MODEL)
@@ -217,9 +217,16 @@ async def generate(request: GenerateRequest) -> dict[str, Any]:
 
 @app.get("/api/settings")
 async def get_settings() -> dict[str, Any]:
+    env_key = get_env_api_key()
+    saved_key = bool(secrets.get())
     return {
-        "api_key_configured": bool(secrets.get()),
+        "api_key_configured": bool(env_key) or saved_key,
+        # "env": OPENAI_API_KEY from the environment or .env file (takes priority); "settings": saved in the app.
+        "api_key_source": "env" if env_key else ("settings" if saved_key else None),
+        "saved_api_key": saved_key,
         "model": database.get_preference("openai_model", DEFAULT_MODEL),
+        "default_model": DEFAULT_MODEL,
+        "available_models": [{"id": model_id, "label": label} for model_id, label in AVAILABLE_MODELS],
         "key_storage": "OS credential vault when available; encrypted local fallback otherwise",
     }
 
