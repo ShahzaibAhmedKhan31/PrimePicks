@@ -136,7 +136,8 @@ async function api(path, options = {}) {
   return data;
 }
 
-const initialSettings = { api_key_configured: false, model: 'gpt-4o-mini' };
+const DEFAULT_MODEL = 'gpt-6-luna';
+const initialSettings = { api_key_configured: false, api_key_source: null, saved_api_key: false, model: DEFAULT_MODEL, default_model: DEFAULT_MODEL, available_models: [] };
 const initialUsage = {
   request_count: 0,
   input_tokens: 0,
@@ -293,7 +294,7 @@ function App() {
     try {
       const result = await api('/settings');
       setSettings(result);
-      setSettingsModel(result.model || 'gpt-4o-mini');
+      setSettingsModel(result.model || result.default_model || DEFAULT_MODEL);
       setBackendOnline(true);
     } catch {
       setBackendOnline(false);
@@ -559,7 +560,7 @@ function App() {
     try {
       const result = await api('/settings', { method: 'PUT', body: JSON.stringify(body) });
       setSettings(result);
-      setSettingsModel(result.model || 'gpt-4o-mini');
+      setSettingsModel(result.model || result.default_model || DEFAULT_MODEL);
       setApiKey('');
       setClearSavedKey(false);
       notify('Settings saved on this computer.');
@@ -975,6 +976,13 @@ function UsageSummary({ usage, loading, error }) {
 }
 
 function SettingsPage({ settings, usage, usageLoading, usageError, apiKey, setApiKey, model, setModel, clearSavedKey, setClearSavedKey, busy, onSave }) {
+  const usingEnvKey = settings.api_key_source === 'env';
+  const connected = usingEnvKey || (settings.saved_api_key && !clearSavedKey) || (!settings.api_key_source && settings.api_key_configured);
+  const defaultModel = settings.default_model || DEFAULT_MODEL;
+  const knownModels = settings.available_models?.length ? settings.available_models : [{ id: DEFAULT_MODEL, label: 'GPT-6 Luna' }, { id: 'gpt-4o-mini', label: 'GPT-4o mini' }];
+  // Keep a previously saved model that is no longer in the list selectable, so saving does not change it silently.
+  const modelOptions = model && !knownModels.some((option) => option.id === model) ? [...knownModels, { id: model, label: model }] : knownModels;
+  const defaultModelLabel = knownModels.find((option) => option.id === defaultModel)?.label || defaultModel;
   return (
     <div className="page-content settings-page">
       <div className="page-heading-row">
@@ -986,17 +994,21 @@ function SettingsPage({ settings, usage, usageLoading, usageError, apiKey, setAp
           <div className="panel-heading">
             <div className="panel-heading-icon navy"><KeyRound size={17} /></div>
             <div><h2>OpenAI connection</h2><p>Your API key is used only to generate listing copy.</p></div>
-            <span className={`connection-tag ${settings.api_key_configured && !clearSavedKey ? 'connected' : ''}`}><span />{settings.api_key_configured && !clearSavedKey ? 'CONNECTED' : 'NOT CONNECTED'}</span>
+            <span className={`connection-tag ${connected ? 'connected' : ''}`}><span />{connected ? 'CONNECTED' : 'NOT CONNECTED'}</span>
           </div>
           <div className="settings-fields">
             <label className="field-label" htmlFor="openai-key">OpenAI API key</label>
-            <div className="secure-input-wrap"><KeyRound size={16} /><input id="openai-key" type="password" autoComplete="new-password" value={apiKey} onChange={(event) => { setApiKey(event.target.value); setClearSavedKey(false); }} placeholder={settings.api_key_configured && !clearSavedKey ? 'Saved key is hidden — enter a new key to replace it' : 'Paste your OpenAI API key'} /></div>
-            <p className="field-help">Your key is never shown again after saving. Create or manage it in your OpenAI account.</p>
-            {settings.api_key_configured && <label className="clear-key-option"><input type="checkbox" checked={clearSavedKey} onChange={(event) => { setClearSavedKey(event.target.checked); if (event.target.checked) setApiKey(''); }} /><span>Remove the saved API key</span></label>}
+            <div className="secure-input-wrap"><KeyRound size={16} /><input id="openai-key" type="password" autoComplete="new-password" value={apiKey} onChange={(event) => { setApiKey(event.target.value); setClearSavedKey(false); }} placeholder={settings.saved_api_key && !clearSavedKey ? 'Saved key is hidden — enter a new key to replace it' : 'Paste your OpenAI API key'} /></div>
+            {usingEnvKey
+              ? <p className="field-help env-key-note"><ShieldCheck size={12} /> Using <code>OPENAI_API_KEY</code> from the <code>.env</code> file. It takes priority over a key saved here; remove it from <code>.env</code> to use the saved key instead.</p>
+              : <p className="field-help">Your key is never shown again after saving. Create or manage it in your OpenAI account.</p>}
+            {settings.saved_api_key && <label className="clear-key-option"><input type="checkbox" checked={clearSavedKey} onChange={(event) => { setClearSavedKey(event.target.checked); if (event.target.checked) setApiKey(''); }} /><span>Remove the saved API key</span></label>}
             <div className="settings-divider" />
             <label className="field-label" htmlFor="model-name">Model</label>
-            <input id="model-name" className="text-input" value={model} onChange={(event) => setModel(event.target.value)} placeholder="gpt-4o-mini" />
-            <p className="field-help">Use a model that supports structured JSON output. The default is <code>gpt-4o-mini</code>.</p>
+            <select id="model-name" className="text-input select-input" value={model} onChange={(event) => setModel(event.target.value)}>
+              {modelOptions.map((option) => <option key={option.id} value={option.id}>{option.label}{option.id === defaultModel ? ' (default)' : ''}</option>)}
+            </select>
+            <p className="field-help">{defaultModelLabel} is the default and recommended choice. GPT-4o mini is an older, widely available alternative.</p>
             <button className="button button-primary settings-save" disabled={busy === 'settings'} type="submit">{busy === 'settings' ? <Loader2 className="spin" size={16} /> : <Check size={16} />}{busy === 'settings' ? 'Saving…' : 'Save settings'}</button>
           </div>
         </form>

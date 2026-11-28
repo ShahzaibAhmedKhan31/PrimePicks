@@ -156,6 +156,9 @@ h1, h2 { font-family: Manrope, 'DM Sans', sans-serif; color: var(--ink); }
 .field-label > span { margin-left: 5px; color: #99a4ae; font-size: 9px; font-weight: 400; }
 .text-input, .text-area { display: block; width: 100%; border: 1px solid #dfe5ea; outline: 0; color: #2f4255; background: #fcfdfd; border-radius: 6px; font-size: 11px; line-height: 1.6; transition: border .15s, box-shadow .15s, background .15s; }
 .text-input { height: 37px; padding: 0 10px; }
+.select-input { cursor: pointer; padding-right: 30px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, #6d7c89 50%), linear-gradient(135deg, #6d7c89 50%, transparent 50%); background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px; background-size: 5px 5px; background-repeat: no-repeat; }
+.env-key-note { display: flex; align-items: flex-start; gap: 6px; color: #3d7d65; }
+.env-key-note svg { flex: none; margin-top: 1px; }
 .text-area { resize: vertical; min-height: 100px; padding: 9px 10px; }
 .text-input::placeholder, .text-area::placeholder { color: #a9b3bc; }
 .text-input:focus, .text-area:focus, .secure-input-wrap:focus-within { border-color: #9eb2c3; background: #fff; box-shadow: 0 0 0 3px rgba(45,84,117,.065); }

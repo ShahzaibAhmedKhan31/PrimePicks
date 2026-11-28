@@ -16,7 +16,21 @@ if not getattr(sys, "frozen", False):
 
 APP_NAME = "PrimePick Goods Listing Generator"
 APP_VENDOR = "PrimePick Goods"
-DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+# Models offered in Settings, as (API model ID, label). The first one is the default.
+AVAILABLE_MODELS: tuple[tuple[str, str], ...] = (
+    ("gpt-6-luna", "GPT-6 Luna"),
+    ("gpt-4o-mini", "GPT-4o mini"),
+)
+DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "").strip() or AVAILABLE_MODELS[0][0]
+
+
+def get_env_api_key() -> str | None:
+    """Return OPENAI_API_KEY from the environment or the project's .env file, if set.
+
+    When present it takes priority over the key saved in Settings.
+    """
+    value = os.getenv("OPENAI_API_KEY", "").strip()
+    return value or None
 
 
 def get_data_dir() -> Path:

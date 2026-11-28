@@ -11,7 +11,7 @@
   - Titles prefer the Open Graph `og:title`.
   - Descriptions prefer a complete "AI Overview of Item", then the metadata description, then DOM and JSON-LD fallbacks.
   - The parser keeps a list of missing information for the user to review.
-- **AI generation:** OpenAI receives the extracted snapshot and a system prompt requiring a strict JSON schema. The response is validated with Pydantic before it reaches the editor. The AI never generates HTML.
+- **AI generation:** OpenAI receives the extracted snapshot and a system prompt (`SYSTEM_PROMPT` in `backend/app/ai.py`) for SEO-optimized, fact-only eBay US copy, with a strict JSON schema whose fields map onto the template sections. The model is chosen in Settings from `AVAILABLE_MODELS` (GPT-6 Luna by default, or GPT-4o mini). Temperature is only sent to GPT-4-era models, because newer models reject it. The API key comes from `OPENAI_API_KEY` (environment or `.env`) when set, otherwise from the key saved in Settings. The response is validated with Pydantic before it reaches the editor. The AI never generates HTML.
 - **HTML rendering:** Jinja2 renders `backend/app/templates/listing.html` independently of the AI. Autoescaping is on, and the template uses inline styles and tables, with no JavaScript or external stylesheets.
 - **Local storage:** SQLite stores listing history, model preferences and per-generation OpenAI token usage. USD totals are estimates from built-in per-model rates (`backend/app/ai_pricing.py`); usage for unknown models is counted but not priced. The OpenAI key is stored in the OS credential vault when one is available, with a Fernet-encrypted file fallback.
 

@@ -26,7 +26,7 @@ Double-click **start.cmd** every time you want to use the app. If something goes
 
 1. Open PrimePick Goods Listing Generator from the desktop shortcut or the Start menu.
 2. Choose **Settings** in the left navigation.
-3. Enter your own OpenAI API key, confirm the model setting, and select **Save settings**. The saved key is hidden in the app and stored for your Windows user.
+3. Enter your own OpenAI API key, choose the model (**GPT-6 Luna** is the default and recommended; **GPT-4o mini** is also available), and select **Save settings**. The saved key is hidden in the app and stored for your Windows user. (If you run the app from the project folder and were given a `.env` file containing the key, Settings shows that key is in use and you can skip this step.)
 4. Choose **New listing**.
 
 ## Create a listing
